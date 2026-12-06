@@ -1,0 +1,29 @@
+# Secrets and credentials (never commit to a public repo)
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+*secret*
+
+# Public-repo genealogy privacy guardrails
+# Keep living relatives' personal records, raw family trees, and sensitive exports out of Git
+local-private/
+private/
+*.ged
+*.gedcom
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/
+
+# Common build and runtime directories
+__pycache__/
+*.pyc
+.venv/
+node_modules/
