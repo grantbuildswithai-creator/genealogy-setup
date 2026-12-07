@@ -19,10 +19,22 @@
 - `CLAUDE.md` — Lightweight pointer instructing Claude Code to read `AGENTS.md` first.
 - `DESIGN-PLAN.md` — Project blueprint (goal, scope, steps, tools/costs, risks, pass/fail test criteria). Must be approved before building.
 - `HANDOFF.md` — Current session state and exact next steps for seamless pickup across sessions or tools.
+- `scripts/vault_verify.py` — Generates and verifies `SHA-256` checksum manifests for Forever Vault directories (zero third-party dependencies).
 - `.gitignore` — Prevents secrets, private genealogy files, OS metadata, and temporary build artifacts from being committed.
 
 ## How to Run
-- TBD — Add setup, commands, and usage instructions here once tools/scripts are chosen in `DESIGN-PLAN.md`.
+- **Generate `SHA-256` checksum manifest** (writes `SHA256SUMS.txt` inside the target folder):
+  ```powershell
+  python scripts/vault_verify.py generate "D:\Genealogy-Vault\staging"
+  ```
+- **Verify a local directory (strict exact filenames):**
+  ```powershell
+  python scripts/vault_verify.py verify "D:\Genealogy-Vault\staging"
+  ```
+- **Cross-verify a cloud-synced copy against a ground-truth manifest** (allows cloud-trimmed leading spaces or UTF-8 BOM on filenames while still requiring exact `SHA-256` content match):
+  ```powershell
+  python scripts/vault_verify.py verify "G:\My Drive\Antigravity\genealogy-setup\staging" --manifest "D:\Genealogy-Vault\staging\SHA256SUMS.txt" --allow-cloud-trimmed
+  ```
 
 ## Project Rules
 - **Public Repo Privacy Rule:** This repository is **public**. Never commit living relatives' personal data (names, birthdates, addresses, IDs, certificates, or raw GEDCOM exports) or any secrets/API keys. Store any local private working files inside `local-private/` (which is gitignored) or outside this repository.
