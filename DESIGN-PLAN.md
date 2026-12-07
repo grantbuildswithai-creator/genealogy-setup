@@ -6,7 +6,7 @@
 
 ## 1. Goal & Strategy (2-Version Roadmap)
 
-Preserve a multi-generational family genealogy archive — branded for the family as **Michael's Lore** — currently stored across Ancestry.com (2 separate family trees — verified anonymous baseline across both local `.ged` exports: Tree 1 has 2,887 people, 981 families, 705 sources, 3,182 media objects, and 1,024 empty `FILE` tags; Tree 2 has 4,121 people, 1,401 families, 816 sources, 3,550 media objects, and 1,239 empty `FILE` tags; combined total 7,008 people before overlap check, 2,382 families, 1,521 sources, 6,732 media objects, 2,263/2,263 empty `FILE` tags, and 450 external `_URL` links; plenty of subscription breathing room) and Mom's Apple iCloud Photos (thousands of labeled photos with healthy 2FA access), so the family owns 100% of the raw open files with zero vendor lock-in.
+Preserve a multi-generational family genealogy archive — branded for the family as **Michael's Lore** — currently stored across Ancestry.com (2 separate family trees — verified anonymous baseline across both local `.ged` exports: Tree 1 has 2,887 people, 981 families, 705 sources, 3,182 media objects, and 1,024 empty `FILE` tags; Tree 2 has 4,121 people, 1,401 families, 816 sources, 3,550 media objects, and 1,239 empty `FILE` tags; combined total 7,008 people before overlap check, 2,382 families, 1,521 sources, 6,732 media objects, 2,263/2,263 empty `FILE` tags, and 450 external `_URL` links; plenty of subscription breathing room), Mom's Apple iCloud Photos (thousands of labeled photos with healthy 2FA access), and an **Evernote** account (family notes and likely **audio recordings / oral histories**, access pending), so the family owns 100% of the raw open files with zero vendor lock-in.
 
 To slow down building and de-risk each step, the work is split into three deliberate checkpoints:
 
@@ -52,7 +52,7 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 ## 3. Scope
 
 - **In Scope:**
-  - Extraction runbooks and checklists (Ancestry.com via free RootsMagic Essentials initial Ancestry download (paid TreeShare only as fallback); Apple iCloud Photos via `osxphotos` + `exiftool`).
+  - Extraction runbooks and checklists (Ancestry.com via free RootsMagic Essentials initial Ancestry download (paid TreeShare only as fallback); Apple iCloud Photos via `osxphotos` + `exiftool`; Evernote export `.enex` + extracted original audio files).
   - Standardized Forever Vault folder layout, `SHA-256` checksum verification scripts, and GCS/NAS sync scripts.
   - Docker Compose deployment templates, HTTPS setup guidance, Gemini AI/MCP configuration, and automated GCS backup scripts for **Michael's Lore** (powered under the hood by Gramps Web, plus optional Immich).
   - Restore-test procedures and plain-English family legacy guides.
@@ -75,6 +75,11 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 1. **1.5.1 Pre-Visit Prep (Before April):** Write and verify a step-by-step **April Mac Extraction Runbook** and prepare a **1–2 TB portable USB SSD**.
 2. **1.5.2 Sync & Export with Labels Intact:** On Mom's Mac, handle Apple's **"Optimize Mac Storage"** setting carefully so full-resolution originals download cleanly without filling her internal Mac drive, then run **`osxphotos` + `exiftool`** to export unmodified originals plus captions, keywords, people/face labels, and album structures directly onto the portable SSD. *(Note: `icloudpd` and `privacy.apple.com` strip keywords, people tags, and albums, so they are fallback raw-file options only.)*
 3. **1.5.3 Audit & Checksum:** Verify sample exported photos retain labels and album metadata, generate a `SHA-256` manifest, and replicate to Local PC / Google Drive (and later GCS + UGREEN NAS).
+
+### Checkpoint 1.5B (Access Pending) — Evernote Notes & Audio Recordings Extraction
+1. **1.5B.1 Secure Access:** Obtain Evernote account login / 2FA access (coordinating with Mom).
+2. **1.5B.2 Full Open-Format Export:** Export all Evernote notebooks as open XML (`.enex`) plus extract raw, unmodified audio recordings (e.g., `.m4a`/`.mp3`/`.wav`) and note metadata into `D:\Genealogy-Vault\` and Google Drive with `SHA256SUMS.txt` verification.
+3. **1.5B.3 Future Version 2 Enrichment:** In Version 2, attach audio files to corresponding ancestor profiles in **Michael's Lore** and optionally transcribe oral histories via Google Gemini so family members can both listen to original voices and search transcripts.
 
 ### Version 2 / Phase 2 — Google Cloud Family Hub ("Michael's Lore") & Durable Vault
 1. **2.1 Google Cloud Foundation:** Configure a Google Cloud project with a **Google Cloud Storage** bucket (Object Versioning enabled), billing alerts, and co-owner IAM access.
@@ -141,6 +146,9 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 7. **Multi-Tree Login Friction in Gramps Web:**
    - *Risk:* In multi-tree mode (`GRAMPSWEB_TREE=*`), each Gramps Web user login is tied to a single tree, which could surprise relatives expecting to browse both trees with one login.
    - *Mitigation:* Keep both trees extracted and archived separately in V1, then explicitly choose the best V2 UX (separate logins/links, merging connected trees, or a unified custom front-end) before family rollout.
+8. **Evernote Account Access & Proprietary Lock-In:**
+   - *Risk:* Evernote free-tier device limits, subscription changes, or account-access delays could lock away family audio recordings and notes.
+   - *Mitigation:* Prioritize full `.enex` notebook exports and raw audio file extraction into `D:\Genealogy-Vault\` and Google Drive as soon as login access is obtained.
 
 ---
 
@@ -153,6 +161,9 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 
 ### Checkpoint 1.5 (April Mac Export) PASS Criteria
 - [ ] **100% iCloud Originals & Labels:** Complete library of unmodified iCloud photos/videos extracted onto portable SSD and verified against iCloud item count, with captions, keywords, people/face tags, and albums confirmed intact on sample files.
+
+### Checkpoint 1.5B (Evernote Audio & Notes) PASS Criteria
+- [ ] **Evernote Archive Extracted:** All Evernote notebooks exported to `.enex` and raw original audio recordings extracted, verified playable, `SHA-256` checksummed (`0` errors), and stored on `D:\` + Google Drive.
 
 ### Version 2 Phase 2 PASS Criteria
 - [ ] **Michael's Lore** is reachable over HTTPS on Google Cloud with login required, custom branding active (browser tab, top bar, welcome home page), and Editor + Reader roles configured.
@@ -194,3 +205,4 @@ Plain, software-independent files organized in a standardized folder hierarchy:
   - Confirmed V2 user roles (1–2 trusted editors, mostly family readers), approval for Google Cloud hosting and cloud AI (Gemini), and building both a ready-made family hub and custom interactive experiences on top of the open API/Vault.
 - **2026-12-07:** Verified anonymous `.ged` baseline across both Ancestry trees (Tree 1: 2,887 people, 981 families, 705 sources, 3,182 media objects, 1,024/1,024 empty `FILE` tags; Tree 2: 4,121 people, 1,401 families, 816 sources, 3,550 media objects, 1,239/1,239 empty `FILE` tags; combined 7,008 people, 6,732 media objects, 2,263/2,263 empty `FILE` tags). Selected `D:\Genealogy-Vault\staging\` for local `.rmtree`/media staging and approved committing/pushing `DESIGN-PLAN.md` v2.0 and starting Checkpoint 1 with free RootsMagic 11 (Essentials mode) while keeping V1.5 and V2 steps open for future re-examination.
 - **2026-12-07 (Checkpoint 1 Complete):** Free RootsMagic 11 Essentials (\$0) extracted both Ancestry trees + 10,998 media files (`9.01 GiB` raw). Built `scripts/vault_verify.py` and proved bit-for-bit `D:`/`G:` staging parity (`11,000 / 11,000`, catching 22 cloud-trimmed filenames). Normalized both trees via Gramps Desktop (`v6.0.8`) into `D:\Genealogy-Vault\vault-v1\` (`tree-1.gpkg` 5,145.61 MB with 6,113 bundled media; `tree-2.gpkg` 3,875.33 MB with 4,881 bundled media; plus `.gramps`, `.ged`, `README-FOR-FAMILY.txt`, `SHA256SUMS.txt`), mirrored to `G:\My Drive\Antigravity\genealogy-setup\vault-v1\` with strict `0`-error parity (`7 / 7` files, `9,064.56 MB`), and passed a clean-slate Gramps restore test directly from Google Drive (`4,121` + `2,887` = `7,008` people; `6,113` + `4,881` = `10,994` media files, `0` zero-byte files).
+- **2026-12-07:** Paused building at Checkpoint 1 and added **Checkpoint 1.5B (Evernote Notes & Audio Recordings)** to preserve family audio recordings/notes from an Evernote account once Mom arranges login access (`.enex` + raw audio files -> `D:\` + Google Drive + `SHA256SUMS.txt`, with optional Gemini transcription in Version 2).
