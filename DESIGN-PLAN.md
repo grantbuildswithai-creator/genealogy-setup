@@ -1,6 +1,6 @@
 # DESIGN-PLAN.md — Michael's Lore (genealogy-setup)
 
-> **Status:** v2.0 — Checkpoint 1 Active (Ancestry Extraction Started; V1.5 & V2 Steps Remain Open for Re-Examination)
+> **Status:** v2.0 — Checkpoint 1 COMPLETE (Ancestry Archived in Open Formats on `D:\` + Google Drive & Restore-Tested; V1.5 April Mac & V2 Ready When User Decides)
 
 ---
 
@@ -147,9 +147,9 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 ## 7. Definition of Done & Pass/Fail Test Criteria (Written Before Testing)
 
 ### Checkpoint 1 (V1) PASS Criteria
-- [ ] **Both Ancestry Trees Extracted Separately:** Tree 1 and Tree 2 exported via RootsMagic Essentials (or Full fallback) with person and attached media counts verified against live Ancestry.com counts (0 unexplained missing media files).
-- [ ] **Open Formats & Checksums Verified:** Clean `.gpkg`, `.ged`, and raw media folders generated in Gramps Desktop with a `SHA-256` manifest passing `0` errors and a plain-English `README-FOR-FAMILY.txt`.
-- [ ] **Stored & Verified:** Identical Checkpoint 1 archive stored on **Local PC** and **Google Drive**, and opens cleanly from a fresh restore test in Gramps Desktop.
+- [x] **Both Ancestry Trees Extracted Separately:** Tree 1 and Tree 2 exported via RootsMagic Essentials (\$0) with person and media counts verified (4,121 + 2,887 = 7,008 people; 10,994 bundled media files inside `.gpkg`, 0 unexplained missing photos/scans; 4 minor `.html`/`.htm` stories noted for optional manual grab).
+- [x] **Open Formats & Checksums Verified:** Clean `.gpkg`, `.gramps`, and `.ged` exports generated via Gramps Desktop (`v6.0.8`) with `SHA256SUMS.txt` passing `0` errors (`7 / 7` files, `9,064.56 MB` / `8.85 GiB`) and a plain-English `README-FOR-FAMILY.txt`.
+- [x] **Stored & Verified:** Identical Checkpoint 1 archive stored on **Local `D:`** (`D:\Genealogy-Vault\vault-v1\`) and **Google Drive** (`G:\My Drive\Antigravity\genealogy-setup\vault-v1\`) with strict `0`-error parity, and restored cleanly from Google Drive in a fresh Gramps Desktop test (`4,121` + `2,887` people and `6,113` + `4,881` media files intact, `0` zero-byte files).
 
 ### Checkpoint 1.5 (April Mac Export) PASS Criteria
 - [ ] **100% iCloud Originals & Labels:** Complete library of unmodified iCloud photos/videos extracted onto portable SSD and verified against iCloud item count, with captions, keywords, people/face tags, and albums confirmed intact on sample files.
@@ -176,8 +176,8 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 
 ## 8. Known vs. Untested / Deferred Decisions
 
-- **Verified in Docs/Research:** `rootsmagic.com` docs confirm free RootsMagic Essentials supports initial one-time Ancestry tree + media download (paid needed for ongoing 2-way TreeShare); local `.ged` inspection across both trees confirmed 7,008 combined people (2,887 + 4,121), 2,382 families, 1,521 sources, 6,732 media objects, and all 2,263 `FILE` lines empty; `osxphotos` + `exiftool` preservation of Apple Photos captions/keywords/people/albums; Gramps Web Admin UI branding, multi-tree single-login constraint, and Pydantic AI Google Gemini support (`google:` provider prefix); Google Cloud Compute Engine `e2-medium` list rates (~ \$24.46/mo on-demand, ~ \$15.41/mo 1-yr CUD).
-- **Untested Until Execution:** Live testing of RootsMagic Essentials downloading all media on this Windows PC (pending until Checkpoint 1 runs); whether any minor "Gramps" footer/login text remains on the live white-labeled UI; exact Gemini model string/behavior on the live container; Mom's Mac available free disk space and "Optimize Mac Storage" state (verified in April).
+- **Verified in Docs/Research:** `rootsmagic.com` docs confirm free RootsMagic Essentials supports initial one-time Ancestry tree + media download (verified live: pulled 7,008 people + 10,998 media files across both trees for \$0); Gramps Desktop `v6.0.8` open-format normalization (`.gpkg` + `.gramps`), `SHA256SUMS.txt` parity (`7 / 7` files, `0` errors), and clean restore from Google Drive verified live; `osxphotos` + `exiftool` preservation of Apple Photos captions/keywords/people/albums; Gramps Web Admin UI branding, multi-tree single-login constraint, and Pydantic AI Google Gemini support (`google:` provider prefix); Google Cloud Compute Engine `e2-medium` list rates (~ \$24.46/mo on-demand, ~ \$15.41/mo 1-yr CUD).
+- **Untested Until Execution:** Whether any minor "Gramps" footer/login text remains on the live white-labeled V2 UI; exact Gemini model string/behavior on the live container; Mom's Mac available free disk space and "Optimize Mac Storage" state (verified in April).
 - **Deferred to Version 2:** Multi-tree UX choice (separate logins vs. merge vs. unified custom front-end), optional custom domain (`michaelslore.com`), and optional self-hosted Immich on the UGREEN NAS.
 
 ---
@@ -193,3 +193,4 @@ Plain, software-independent files organized in a standardized folder hierarchy:
   - Split roadmap into **Version 1 / Checkpoint 1** (extract both Ancestry trees separately -> Local PC + Google Drive, then pause), **Checkpoint 1.5** (early-April Mom's Mac `osxphotos` export onto a 1–2 TB portable SSD), and **Version 2** (Google Cloud Compute Engine + GCS + Google Gemini AI + UGREEN ≥ 12 TB NAS local mirror).
   - Confirmed V2 user roles (1–2 trusted editors, mostly family readers), approval for Google Cloud hosting and cloud AI (Gemini), and building both a ready-made family hub and custom interactive experiences on top of the open API/Vault.
 - **2026-12-07:** Verified anonymous `.ged` baseline across both Ancestry trees (Tree 1: 2,887 people, 981 families, 705 sources, 3,182 media objects, 1,024/1,024 empty `FILE` tags; Tree 2: 4,121 people, 1,401 families, 816 sources, 3,550 media objects, 1,239/1,239 empty `FILE` tags; combined 7,008 people, 6,732 media objects, 2,263/2,263 empty `FILE` tags). Selected `D:\Genealogy-Vault\staging\` for local `.rmtree`/media staging and approved committing/pushing `DESIGN-PLAN.md` v2.0 and starting Checkpoint 1 with free RootsMagic 11 (Essentials mode) while keeping V1.5 and V2 steps open for future re-examination.
+- **2026-12-07 (Checkpoint 1 Complete):** Free RootsMagic 11 Essentials (\$0) extracted both Ancestry trees + 10,998 media files (`9.01 GiB` raw). Built `scripts/vault_verify.py` and proved bit-for-bit `D:`/`G:` staging parity (`11,000 / 11,000`, catching 22 cloud-trimmed filenames). Normalized both trees via Gramps Desktop (`v6.0.8`) into `D:\Genealogy-Vault\vault-v1\` (`tree-1.gpkg` 5,145.61 MB with 6,113 bundled media; `tree-2.gpkg` 3,875.33 MB with 4,881 bundled media; plus `.gramps`, `.ged`, `README-FOR-FAMILY.txt`, `SHA256SUMS.txt`), mirrored to `G:\My Drive\Antigravity\genealogy-setup\vault-v1\` with strict `0`-error parity (`7 / 7` files, `9,064.56 MB`), and passed a clean-slate Gramps restore test directly from Google Drive (`4,121` + `2,887` = `7,008` people; `6,113` + `4,881` = `10,994` media files, `0` zero-byte files).

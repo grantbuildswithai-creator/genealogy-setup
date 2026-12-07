@@ -3,7 +3,7 @@
 > Single source of truth for AI coding agents and contributors working in this repository.
 
 ## Project Overview
-- **Status:** Checkpoint 1 In Progress — `DESIGN-PLAN.md` v2.0 pushed; `D:\Genealogy-Vault\staging\` prepared for Ancestry extraction; awaiting user's local RootsMagic 11 install (requires Windows UAC approval).
+- **Status:** Checkpoint 1 Complete — Both Ancestry trees (`4,121` + `2,887` = `7,008` people) + `10,994` bundled media files archived in open formats (`.gpkg`, `.gramps`, `.ged`, `SHA256SUMS.txt`, `README-FOR-FAMILY.txt`) on `D:\Genealogy-Vault\vault-v1\` and Google Drive, verified with `0` checksum errors and a clean Gramps restore test.
 - **Purpose:** Public-safe architecture, extraction runbooks, backup/verification scripts, self-hosted deployment templates, and AI/MCP setup guides for **Michael's Lore** — a multi-generational family genealogy preservation, sharing, and AI-queryable archive system.
 
 ## Locations & Ownership
@@ -51,3 +51,4 @@
 - **2026-12-07:** Completed `/grill-me` blueprint review and drafted `DESIGN-PLAN.md` v2.0: split into Version 1 / Checkpoint 1 (extract both Ancestry trees separately -> Local PC + Google Drive), Checkpoint 1.5 (early-April Mom's Mac `osxphotos` export onto portable SSD), and Version 2 (Google Cloud Compute Engine + GCS + Google Gemini AI + UGREEN ≥ 12 TB NAS local mirror, supporting both the family hub and custom interactive experiences for 1–2 editors and mostly readers).
 - **2026-12-07:** Verified first local `.ged` export scale (4,121 people, 1,401 families, 816 sources, 3,550 media objects, 1,024 blank `FILE` tags) and updated Checkpoint 1 to try free **RootsMagic Essentials (\$0)** first for initial one-time Ancestry tree + media download into two separate local `.rmtree` files (paid ~\$39.95 full license only as fallback).
 - **2026-12-07:** Verified both Ancestry `.ged` exports anonymously (combined 7,008 people, 2,382 families, 1,521 sources, 6,732 media objects, 2,263/2,263 empty `FILE` tags), selected `D:\Genealogy-Vault\staging\` for local `.rmtree` and media staging, and approved pushing `DESIGN-PLAN.md` v2.0 and starting Checkpoint 1 with free RootsMagic 11 (Essentials mode).
+- **2026-12-07:** Completed Checkpoint 1 at \$0 software cost: extracted both Ancestry trees via free RootsMagic 11 Essentials, built and verified `scripts/vault_verify.py`, normalized both trees in Gramps Desktop `v6.0.8` into `D:\Genealogy-Vault\vault-v1\` (`tree-1.gpkg` + `tree-2.gpkg` bundling `10,994` media files, `.gramps`, `.ged`, `README-FOR-FAMILY.txt`, `SHA256SUMS.txt`), mirrored to `G:\My Drive\Antigravity\genealogy-setup\vault-v1\` with strict `0`-error parity, and passed a clean restore test directly from Google Drive.
