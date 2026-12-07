@@ -3,8 +3,8 @@
 > Single source of truth for AI coding agents and contributors working in this repository.
 
 ## Project Overview
-- **Status:** Scaffolded (project goal and technical design are TBD before any build begins).
-- **Purpose:** To be defined in `DESIGN-PLAN.md` and summarized here once approved.
+- **Status:** Planning — `DESIGN-PLAN.md` v1.1 refined with baseline scale and hardware specs; awaiting Phase 1 go-ahead (do not build or buy until approved).
+- **Purpose:** Public-safe architecture, extraction runbooks, backup/verification scripts, self-hosted deployment templates, and AI/MCP setup guides for **Michael's Lore** — a multi-generational family genealogy preservation, sharing, and AI-queryable archive system.
 
 ## Locations & Ownership
 - **Local Workspace:** `c:\Users\user\Antigravity\genealogy-setup`
@@ -29,6 +29,10 @@
 - **Plan Before Building:** Update `DESIGN-PLAN.md` with the goal, steps, tools/costs, risks, and pass/fail test criteria, and get user approval before writing build code.
 - **Record Dated Decisions:** Log important decisions with the date in `AGENTS.md` or `DESIGN-PLAN.md`, not only in chat.
 - **Session Handoff:** Update `HANDOFF.md` at the end of a work session with what was completed, current state, and exact next steps.
+- **Limit Questions:** Ask at most **2 questions at a time** so discussions stay focused and easy to answer (especially on mobile).
 
 ## Decisions Log
 - **2026-12-07:** Created `genealogy-setup` as a **public** GitHub repository under `grantbuildswithai-creator` with a matching Google Drive folder at `G:\My Drive\Antigravity\genealogy-setup`. Chose to scaffold the starter structure first before defining the project goal and technical blueprint.
+- **2026-12-07:** Drafted `DESIGN-PLAN.md` v1 using a 3-layer architecture (open-format Forever Vault on NAS + Google Cloud Storage + co-owner copy; self-hosted Gramps Web + photo gallery for family access; Gramps Web AI Assistant / `gramps-web-mcp` for AI queries). Selected RootsMagic TreeShare over raw Ancestry GEDCOM export because Ancestry GEDCOM omits attached media. Budget cap set at \$100/month with a target ongoing cost of ~\$5–\$30/month.
+- **2026-12-07:** Named the family hub and public project brand **Michael's Lore** (approved for use in this public repository). Confirmed keeping **Gramps Web** strictly as the hidden under-the-hood open-source engine, white-labeled as **Michael's Lore** in Phase 2 (custom App title, theme colors, home page note/image, and optional custom domain).
+- **2026-12-07:** Added project communication rule to ask at most 2 questions at a time. Refined `DESIGN-PLAN.md` to v1.1 with baseline scale/hardware specs (2 Ancestry trees, thousands of labeled iCloud photos -> prioritize `osxphotos` + `exiftool` to preserve labels, planned UGREEN ≥ 12 TB NAS, DigitalOcean 4 GB/30 GB VM) and approved pushing sanitized planning docs to GitHub.
