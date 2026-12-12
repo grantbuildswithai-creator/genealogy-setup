@@ -155,7 +155,7 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 ## 7. Definition of Done & Pass/Fail Test Criteria (Written Before Testing)
 
 ### Checkpoint 1 (V1) PASS Criteria
-- [x] **Both Ancestry Trees Extracted Separately:** Tree 1 and Tree 2 exported via RootsMagic Essentials (\$0) with person and media counts verified (4,121 + 2,887 = 7,008 people; 10,994 bundled media files inside `.gpkg`, 0 unexplained missing photos/scans; 4 minor `.html`/`.htm` stories noted for optional manual grab).
+- [x] **Both Ancestry Trees Extracted Separately:** Tree 1 and Tree 2 exported via RootsMagic Essentials (\$0) with person and media counts verified (4,121 + 2,887 = 7,008 people; 10,994 bundled media files inside `.gpkg`, 0 unexplained missing photos/scans; 4 minor `.html`/`.htm` stories intentionally skipped).
 - [x] **Open Formats & Checksums Verified:** Clean `.gpkg`, `.gramps`, and `.ged` exports generated via Gramps Desktop (`v6.0.8`) with `SHA256SUMS.txt` passing `0` errors (`7 / 7` files, `9,064.56 MB` / `8.85 GiB`) and a plain-English `README-FOR-FAMILY.txt`.
 - [x] **Stored & Verified:** Identical Checkpoint 1 archive stored on **Local `D:`** (`D:\Genealogy-Vault\vault-v1\`) and **Google Drive** (`G:\My Drive\Antigravity\genealogy-setup\vault-v1\`) with strict `0`-error parity, and restored cleanly from Google Drive in a fresh Gramps Desktop test (`4,121` + `2,887` people and `6,113` + `4,881` media files intact, `0` zero-byte files).
 
