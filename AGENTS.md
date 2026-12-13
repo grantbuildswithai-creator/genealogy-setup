@@ -19,6 +19,7 @@
 - `CLAUDE.md` — Lightweight pointer instructing Claude Code to read `AGENTS.md` first.
 - `DESIGN-PLAN.md` — Project blueprint (goal, scope, steps, tools/costs, risks, pass/fail test criteria). Must be approved before building.
 - `HANDOFF.md` — Current session state and exact next steps for seamless pickup across sessions or tools.
+- `specs/` — One spec file per side project (goal, steps, costs, risks, pass/fail test), linked from `DESIGN-PLAN.md` § 10. Public-safe: no names or personal details.
 - `scripts/vault_verify.py` — Generates and verifies `SHA-256` checksum manifests for Forever Vault directories (zero third-party dependencies).
 - `.gitignore` — Prevents secrets, private genealogy files, OS metadata, and temporary build artifacts from being committed.
 
@@ -53,3 +54,5 @@
 - **2026-12-07:** Verified both Ancestry `.ged` exports anonymously (combined 7,008 people, 2,382 families, 1,521 sources, 6,732 media objects, 2,263/2,263 empty `FILE` tags), selected `D:\Genealogy-Vault\staging\` for local `.rmtree` and media staging, and approved pushing `DESIGN-PLAN.md` v2.0 and starting Checkpoint 1 with free RootsMagic 11 (Essentials mode).
 - **2026-12-07:** Completed Checkpoint 1 at \$0 software cost: extracted both Ancestry trees via free RootsMagic 11 Essentials, built and verified `scripts/vault_verify.py`, normalized both trees in Gramps Desktop `v6.0.8` into `D:\Genealogy-Vault\vault-v1\` (`tree-1.gpkg` + `tree-2.gpkg` bundling `10,994` media files, `.gramps`, `.ged`, `README-FOR-FAMILY.txt`, `SHA256SUMS.txt`), mirrored to `G:\My Drive\Antigravity\genealogy-setup\vault-v1\` with strict `0`-error parity, and passed a clean restore test directly from Google Drive.
 - **2026-12-07:** Paused at Checkpoint 1 and logged **Checkpoint 1.5B (Evernote Notes & Audio Recordings; access pending)** to preserve family audio recordings/notes once Evernote login access is arranged with Mom.
+- **2026-12-13:** Built and verified the **Genealogy Intelligence** analytics/AI pipeline (`.gramps` -> BigQuery + Vertex AI `gemini-4-hydrogen`) directly inside `genealogy-setup` (public-safe generic scripts only; `.env`, `data/`, `.venv/`, and all private data strictly gitignored), backed by GCP project `genealogy-517609`. Loaded both `tree-1` (`4,121` people) and `tree-2` (`2,887` people) across 12 base tables, normalized all `5,998` unique places into `place_normalizations`, and deployed 5 analytical SQL views.
+- **2026-12-13:** Started a **one-off family history presentation**. Its spec lives in its own file, [`specs/family-presentation.md`](specs/family-presentation.md) (draft v0.1, awaiting approval), and `DESIGN-PLAN.md` § 10 links to it. From now on, side-project specs stay in `specs/` rather than inside `DESIGN-PLAN.md`.

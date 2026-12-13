@@ -1,6 +1,8 @@
 # DESIGN-PLAN.md — Michael's Lore (genealogy-setup)
 
 > **Status:** v2.0 — Checkpoint 1 COMPLETE (Ancestry Archived in Open Formats on `D:\` + Google Drive & Restore-Tested; V1.5 April Mac & V2 Ready When User Decides)
+>
+> **Side projects have their own spec files**. See [§ 10 Related Specs](#10-related-specs).
 
 ---
 
@@ -46,6 +48,7 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 - **Native Google Gemini AI Assistant:** Gramps Web's built-in AI Assistant uses **Pydantic AI** tool calling (full-text search, Gramps Object Query Language `GOQL`, relationship queries, document vision OCR, and dry-run edit proposals requiring human approval) and supports Google Gemini natively (`GRAMPSWEB_LLM_MODEL=google:gemini-2.5-flash` + `GOOGLE_API_KEY`; exact model ID verified at V2 deploy time). Cloud AI is approved by the user (using paid/zero-retention API terms).
 - **External AI & MCP (`gramps-web-mcp`):** Connects Antigravity, Claude, Gemini, and custom scripts to Michael's Lore's REST API while respecting role permissions.
 - **Custom Interactive Environments:** Because the core data lives in open formats (SQLite / JSON / GEDCOM / REST API), the builder can freely create custom interactive timelines, storybooks, ancestor spotlights, and accessible web views without ever re-exporting or hitting vendor lock-in.
+- **Genealogy Intelligence Analytics & Storytelling Track (In-Repo Public-Safe Scripts):** Generic, public-safe Python ingestion/enrichment scripts and BigQuery SQL views live directly in this repository (`scripts/` + `sql/`), backed by a dedicated Google Cloud project named `genealogy`. All raw `.gramps` files, `.env` configuration (project ID, bucket name, root person handle), and private query outputs stay strictly gitignored (`local-private/`, `data/`, `.env*`). Provides an immediate, ~\$0/month (BigQuery free tier) early build of Layer 3.
 
 ---
 
@@ -206,3 +209,15 @@ Plain, software-independent files organized in a standardized folder hierarchy:
 - **2026-12-07:** Verified anonymous `.ged` baseline across both Ancestry trees (Tree 1: 2,887 people, 981 families, 705 sources, 3,182 media objects, 1,024/1,024 empty `FILE` tags; Tree 2: 4,121 people, 1,401 families, 816 sources, 3,550 media objects, 1,239/1,239 empty `FILE` tags; combined 7,008 people, 6,732 media objects, 2,263/2,263 empty `FILE` tags). Selected `D:\Genealogy-Vault\staging\` for local `.rmtree`/media staging and approved committing/pushing `DESIGN-PLAN.md` v2.0 and starting Checkpoint 1 with free RootsMagic 11 (Essentials mode) while keeping V1.5 and V2 steps open for future re-examination.
 - **2026-12-07 (Checkpoint 1 Complete):** Free RootsMagic 11 Essentials (\$0) extracted both Ancestry trees + 10,998 media files (`9.01 GiB` raw). Built `scripts/vault_verify.py` and proved bit-for-bit `D:`/`G:` staging parity (`11,000 / 11,000`, catching 22 cloud-trimmed filenames). Normalized both trees via Gramps Desktop (`v6.0.8`) into `D:\Genealogy-Vault\vault-v1\` (`tree-1.gpkg` 5,145.61 MB with 6,113 bundled media; `tree-2.gpkg` 3,875.33 MB with 4,881 bundled media; plus `.gramps`, `.ged`, `README-FOR-FAMILY.txt`, `SHA256SUMS.txt`), mirrored to `G:\My Drive\Antigravity\genealogy-setup\vault-v1\` with strict `0`-error parity (`7 / 7` files, `9,064.56 MB`), and passed a clean-slate Gramps restore test directly from Google Drive (`4,121` + `2,887` = `7,008` people; `6,113` + `4,881` = `10,994` media files, `0` zero-byte files).
 - **2026-12-07:** Paused building at Checkpoint 1 and added **Checkpoint 1.5B (Evernote Notes & Audio Recordings)** to preserve family audio recordings/notes from an Evernote account once Mom arranges login access (`.enex` + raw audio files -> `D:\` + Google Drive + `SHA256SUMS.txt`, with optional Gemini transcription in Version 2).
+- **2026-12-13:** Approved building the **Genealogy Intelligence** track (`.gramps` -> BigQuery + Vertex AI Gemini) directly inside `genealogy-setup` (keeping all code/SQL generic and public-safe, and all family exports/config strictly gitignored) backed by the newly created Google Cloud project named `genealogy`. Uses deterministic XML parsing with multi-tree `tree_id` support, a separate `place_normalizations` table (so tree reloads never wipe Gemini enrichments), an `event_refs` bridge table, and pedigree-collapse-safe `WITH RECURSIVE` direct-ancestor views.
+- **2026-12-13:** Decided to keep side-project specs in their own files under `specs/`, linked from § 10 instead of written into this plan. First spec: [`specs/family-presentation.md`](specs/family-presentation.md), a one-off family history presentation (draft, awaiting approval).
+
+---
+
+## 10. Related Specs
+
+Each side project gets its own spec file in `specs/` with its own goal, steps, costs, risks and pass/fail test. This plan only links to them. Like everything in this public repo, specs hold no names or personal details; private working content goes in `local-private/` or the Google Drive folder.
+
+| Spec | What it is | Status |
+| :--- | :--- | :--- |
+| [`specs/family-presentation.md`](specs/family-presentation.md) | One-off family history presentation for the next generation, published as a private web slideshow | v0.3 built and published privately; waiting on builder review (2026-12-13) |
