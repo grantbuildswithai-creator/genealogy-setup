@@ -74,7 +74,7 @@ Because `genealogy-setup` is a **public** GitHub repository:
 2. **Unauthorized access or brute-force login:** Passcode verified in constant time via Secret Manager; per-IP rate limiting (5 failures / 15 min) and signed `HttpOnly`/`Secure` cookies.
 3. **Accidental exposure of living relatives:** Server-side enforcement excludes `is_living = TRUE` and `is_private = TRUE` by default across SQL and media endpoints unless the user explicitly enables the session toggle.
 4. **Public exposure of private photos:** GCS enforces `public_access_prevention`; Cloud Run streams images privately only after verifying the session cookie and privacy flags.
-5. **Runaway cloud bills:** Cloud Run capped at `--max-instances=2`, BigQuery capped at `100 MB/query`, per-session chat capped at 30 messages/hour, and GCP billing alert configured.
+5. **Runaway cloud bills:** Cloud Run capped at `--max-instances=2`, BigQuery capped at `250 MB/query`, per-session chat capped at 30 messages/hour, and GCP billing alert configured.
 6. **Public repo data leaks:** Automated pre-commit privacy scan verifies zero secrets, `.env` values, project IDs, or personal details appear in tracked/staged files.
 
 ---
@@ -103,7 +103,7 @@ Because `genealogy-setup` is a **public** GitHub repository:
 ### Live Cloud Run Verification (After Explicit Builder Approval)
 - [x] Deployed to Cloud Run (`us-central1`) with `max-instances=2` and least-privilege `lore-explorer-sa`; `/` and `/api/session` return `200`, unauthenticated `/api/chat` and `/api/media` return `401`, and login sets `HttpOnly + Secure` cookie. *(PASS 2026-12-14; note: Google Frontend reserves `/healthz` at the edge, so `/` and `/api/session` serve as public health probes on `*.run.app`.)*
 - [x] Direct unauthenticated GCS object URL returns `403`. *(PASS 2026-12-14)*
-- [x] Live HTTPS smoke tests pass (Q&A + private photo proxy + Gemini Vision + Plotly chart + `.pptx` download + Deep Research `gemini-4-neon` switcher). *(PASS 2026-12-14; interactive desktop/mobile browser visual check open for builder.)*
+- [x] Live HTTPS smoke tests pass (Q&A + private photo proxy + Gemini Vision + Plotly chart + `.pptx` download + Deep Research `gemini-4-neon` switcher). *(PASS 2026-12-14; builder confirmed live app loads on laptop & phone; extended family beta testing in progress.)*
 - [x] GCP billing budget alert (\$15/month, 50%/80%/100%) is active. *(PASS 2026-12-14)*
 
 ### Explicit FAIL Conditions
