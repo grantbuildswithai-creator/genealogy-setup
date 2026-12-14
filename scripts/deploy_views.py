@@ -287,6 +287,95 @@ def build_direct_ancestor_views(
     }
 
 
+def build_person_media_view(
+    project_id: str,
+    dataset_id: str,
+    has_direct_ancestors: bool,
+) -> dict[str, str]:
+    ds = f"`{project_id}.{dataset_id}`"
+    if has_direct_ancestors:
+        da_join = f"""
+            LEFT JOIN {ds}.v_direct_ancestors_distinct da
+              ON links.tree_id = da.tree_id AND links.person_handle = da.person_handle
+        """
+        da_cols = """
+                (da.person_handle IS NOT NULL) AS is_direct_ancestor,
+                da.min_generation,
+                da.root_side,"""
+    else:
+        da_join = ""
+        da_cols = """
+                FALSE AS is_direct_ancestor,
+                CAST(NULL AS INT64) AS min_generation,
+                CAST(NULL AS STRING) AS root_side,"""
+
+    return {
+        "v_person_media": f"""
+            CREATE OR REPLACE VIEW {ds}.v_person_media AS
+            WITH person_links AS (
+                SELECT
+                    mr.tree_id,
+                    mr.owner_handle AS person_handle,
+                    mr.media_handle,
+                    'person' AS link_source,
+                    CAST(NULL AS STRING) AS event_handle,
+                    CAST(NULL AS STRING) AS event_type,
+                    CAST(NULL AS INT64) AS event_year,
+                    CAST(NULL AS STRING) AS event_description,
+                    mr.seq
+                FROM {ds}.media_refs mr
+                WHERE mr.owner_type = 'person'
+
+                UNION ALL
+
+                SELECT
+                    mr.tree_id,
+                    er.owner_handle AS person_handle,
+                    mr.media_handle,
+                    'event' AS link_source,
+                    e.handle AS event_handle,
+                    e.event_type,
+                    e.year AS event_year,
+                    e.description AS event_description,
+                    mr.seq
+                FROM {ds}.media_refs mr
+                JOIN {ds}.events e
+                  ON mr.tree_id = e.tree_id AND mr.owner_handle = e.handle
+                JOIN {ds}.event_refs er
+                  ON e.tree_id = er.tree_id AND e.handle = er.event_handle
+                WHERE mr.owner_type = 'event'
+                  AND er.owner_type = 'person'
+            )
+            SELECT
+                links.tree_id,
+                links.person_handle,
+                p.gramps_id AS person_gramps_id,
+                p.full_name,
+                p.birth_year,
+                p.death_year,
+                p.is_living,
+                p.is_private,{da_cols}
+                links.media_handle,
+                m.gramps_id AS media_gramps_id,
+                m.src,
+                m.mime,
+                m.description AS media_description,
+                links.link_source,
+                links.event_handle,
+                links.event_type,
+                links.event_year,
+                links.event_description,
+                links.seq
+            FROM person_links links
+            JOIN {ds}.people p
+              ON links.tree_id = p.tree_id AND links.person_handle = p.handle
+            JOIN {ds}.media m
+              ON links.tree_id = m.tree_id AND links.media_handle = m.handle
+            {da_join}
+        """,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Deploy analytical BigQuery views.")
     parser.add_argument("--root-tree-id", default=None, help="Optional root tree_id for v_direct_ancestors")
@@ -314,6 +403,8 @@ def main() -> None:
         views.update(build_direct_ancestor_views(project_id, dataset_id, roots))
     else:
         print("[INFO] ROOT_PERSONS / ROOT_PERSON_HANDLE not set; skipping v_direct_ancestors until a root person is provided.")
+
+    views.update(build_person_media_view(project_id, dataset_id, has_direct_ancestors=bool(roots)))
 
     for name, sql in views.items():
         client.query(sql).result()

@@ -1,7 +1,7 @@
 # HANDOFF.md — genealogy-setup
 
-**Last Updated:** 2026-12-13  
-**Active Conversation:** Workspace `c:\Users\grant\code\genealogy-setup` | Conversation ID: `cf1c3250-df6e-4e81-a5b7-c4c7bc72c35f`
+**Last Updated:** 2026-12-14  
+**Active Conversation:** Workspace `c:\Users\user\Antigravity\genealogy-setup` | Conversation ID: `76dc490e-b64d-4532-8b49-d70fe2797b81`
 
 ## What's Done
 - **Checkpoint 1 Complete (\$0 software cost) & Pushed (`8119c4a`):** Both Ancestry.com family trees and attached media are extracted, normalized into open formats, checksum-verified across Local `D:\` and Google Drive `G:\`, and restore-tested cleanly in Gramps Desktop (`v6.0.8`).
@@ -20,19 +20,25 @@
 - **2026-12-13 (Family presentation built, Claude):** 16-slide web slideshow for the next generation, built per [`specs/family-presentation.md`](specs/family-presentation.md) and published as a **private** Claude Slides artifact (only the owner can open it until he shares it). Fact spot-check 10/10, privacy scan clean, smallest text 28 px. The deck link, fact sheet, photo copies and source files are in `local-private/presentation/` (gitignored); see its `README.md`.
 - **2026-12-13 (Standalone deck made public, builder's decision):** one self-contained HTML copy of Claude's deck, `family-presentation/michaels-lore.html`, is committed with the spec and merged into `main` (PR #1, merge commit `97a7582`). Rebuild with `local-private/presentation/scripts/build_standalone.py` after any deck change.
 - **2026-12-13 (Antigravity interactive family presentation built & committed, builder's decision):** Built a 14-slide, offline self-contained documentary presentation (`presentation/index.html`, `321 KB`) for the builder's two teenagers (17 & 15) featuring 16 EXIF-corrected vintage ancestor portraits from staging media, an interactive 5-wave SVG world migration map, live 638-ancestor BigQuery Data Lab, sourced historical spotlights (1524 Hooker, 1620 Mayflower, 1775 Lexington, Napoleon's 1812 Russian Campaign, 1849/1853 Gold Rush via Nicaragua, 1675–1830s Ireland, 1944 WWII Leyte Gulf), presenter notes, and a 6-question trivia quiz. Committed to `main` (alongside `requirements.txt`, hardened `.gitignore`, and all `scripts/*.py` BigQuery/Gemini pipeline scripts) per the builder's explicit instruction so it can be run directly on the desktop; copies also saved to `local-private/kids-presentation/index.html` and `H:\My Drive\Antigravity\genealogy-setup\kids-presentation\index.html`.
+- **2026-12-14 ("Ask Michael's Lore" Multimodal Web App Deployed Live on Cloud Run):**
+  - Set up desktop GCP tooling (`gcloud` `595.0.0`, ADC, `.venv`, gitignored `.env` with `ROOT_PERSONS` recovered from BigQuery).
+  - Extended `scripts/load_gramps.py` with `media_refs` (`29,474` + `21,614` rows loaded across both trees without touching `place_normalizations`) and `scripts/deploy_views.py` with `v_person_media`.
+  - Built and ran `scripts/upload_media_gcs.py`: EXIF-corrected, resized (`<= 1600px`), and uploaded all `431 / 431` direct-ancestor images (`74.5 MB` web JPEGs, `0` failed, `0` missing) to private GCS (`public_access_prevention=enforced`, direct access verified `403`) and wrote `media_cloud_assets` manifest table.
+  - Built `apps/lore-explorer/` (FastAPI + Vertex AI Gemini with **Fast** `gemini-4-hydrogen` / **Deep Research** `gemini-4-neon` allow-listed switcher + read-only BigQuery SQL validator + server-side living-person default filter + private GCS photo proxy + Gemini Vision OCR/description + Plotly.js charts/maps + in-app slideshow & downloadable `.pptx` builder + non-root `Dockerfile`), documented in `specs/lore-explorer.md`, plus repeatable `scripts/deploy_cloud_run.ps1`.
+  - Verified **28/28** `pytest` unit/privacy tests, **9/9** local Docker E2E checks, and **10/10** live HTTPS Cloud Run checks (`us-central1`, `max-instances=2`, least-privilege `lore-explorer-sa`, Secret Manager `lore-family-passcode` & `lore-session-secret`, `HttpOnly + Secure` cookie, \$15/month GCP billing alert active). Live URL stored privately in `local-private/lore-explorer-url.txt` (gitignored, never committed).
 
 ## Current State
-- Intentionally **paused at Checkpoint 1**; repo cloned and active on laptop (`c:\Users\grant\code\genealogy-setup`).
+- **Checkpoint 1 Complete & Live Explorer Deployed:** Desktop workspace (`c:\Users\user\Antigravity\genealogy-setup`) has `.venv`, `gcloud`, Docker, and gitignored `.env` configured; **"Ask Michael's Lore"** (`apps/lore-explorer/`) is live on Cloud Run (`us-central1`, `max-instances=2`, \$15/mo billing alert active). Live URL is recorded privately in gitignored `local-private/lore-explorer-url.txt`.
 - **Evernote (access pending):** Coordinating with Mom to gain login access to preserve notes and likely family **audio recordings / oral histories**.
 - Paid Ancestry.com subscription stays active until Version 2 is built and verified.
-- **Drive letters on this laptop (found 2026-12-13):** there is no `D:` drive here, and Google Drive is mounted as `H:` (not `G:`). The vault and staging copies are at `H:\My Drive\Antigravity\genealogy-setup\vault-v1\` and `...\staging\`. Media paths inside the `.gramps` files still say `D:/Genealogy-Vault/staging/...`; map them to `H:/My Drive/Antigravity/genealogy-setup/staging/...` (each tree's media is in a `*_media` subfolder of `staging/tree-1/` and `staging/tree-2/`).
-- **Two standalone presentations ready on `main` (pull on desktop to run either offline in Chrome):**
+- **Drive letters:** Desktop has local `D:\Genealogy-Vault\` + Google Drive `G:\`; laptop has Google Drive `H:\` (no `D:`).
+- **Two standalone presentations ready on `main`:**
   - Antigravity documentary deck: `presentation/index.html` (also synced via Google Drive `...\kids-presentation\index.html`).
   - Claude slideshow deck: `family-presentation/michaels-lore.html`.
-- Checkpoint 1.5 (early-April Mom's Mac `osxphotos` export) and Version 2 (Google Cloud + Gemini + UGREEN NAS) remain intentionally paused for deliberate review when ready.
+- Checkpoint 1.5 (early-April Mom's Mac `osxphotos` export) and Version 2 (Gramps Web VM + UGREEN NAS) remain intentionally paused for deliberate review when ready.
 
 ## Exact Next Steps
-1. **Desktop Playback & Review:** On the desktop PC, run `git pull` to fetch both standalone decks (`presentation/index.html` and `family-presentation/michaels-lore.html`) plus the BigQuery/Gemini pipeline scripts (`scripts/*.py`, `requirements.txt`).
-2. **Interrogate & Expand BigQuery (`genealogy-517609.genealogy`):** Ask questions across all `638` merged direct ancestors (`v_direct_ancestors_merged`), optionally add `media_refs` for photo-to-person SQL queries, or add maternal-in-law (Jakarta, Indonesia) family records to `tree-1.gramps` and reload.
+1. **Desktop & Mobile Visual Smoke Check ("Ask Michael's Lore"):** Open the live Cloud Run URL (in `local-private/lore-explorer-url.txt`) on both desktop and phone, sign in with the family passcode, try a starter chip in both **Fast** and **Deep Research** modes, test the photo lightbox + Gemini Vision button, and import a downloaded `.pptx` into Google Slides before sharing with family.
+2. **Optional Media Expansion:** If you want photos for non-direct relatives (aunts, uncles, cousins) in the explorer later, run `python scripts/upload_media_gcs.py --scope all --apply` (dry-run first without `--apply`).
 3. **Evernote Extraction (Checkpoint 1.5B, once login access is ready):** Export all Evernote notebooks to `.enex` and extract unmodified audio files (`.m4a`/`.mp3`/`.wav`, etc.) into `D:\Genealogy-Vault\` and Google Drive with `SHA256SUMS.txt` verification (plus optional Gemini transcription in Version 2).
 4. **Before early April:** Prepare the **April Mac Extraction Runbook** (`osxphotos` + `exiftool` onto a 1–2 TB portable SSD), and revisit Version 2 steps before building.

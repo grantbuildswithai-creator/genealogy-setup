@@ -141,6 +141,7 @@ def parse_gramps(path: Path, tree_id: str) -> dict[str, list[dict]]:
     events_rows: list[dict] = []
     note_refs_rows: list[dict] = []
     citation_refs_rows: list[dict] = []
+    media_refs_rows: list[dict] = []
 
     def collect_refs(el: ET.Element, owner_type: str, owner_handle: str) -> None:
         for nr in el.findall(f"{ns}noteref"):
@@ -160,6 +161,16 @@ def parse_gramps(path: Path, tree_id: str) -> dict[str, list[dict]]:
                     "citation_handle": ch,
                     "owner_type": owner_type,
                     "owner_handle": owner_handle,
+                })
+        for seq, mr in enumerate(el.findall(f"{ns}objref")):
+            mh = mr.attrib.get("hlink")
+            if mh:
+                media_refs_rows.append({
+                    "tree_id": tree_id,
+                    "media_handle": mh,
+                    "owner_type": owner_type,
+                    "owner_handle": owner_handle,
+                    "seq": seq,
                 })
 
     for ev in section("events", "event"):
@@ -398,6 +409,7 @@ def parse_gramps(path: Path, tree_id: str) -> dict[str, list[dict]]:
         "citations": citations_rows,
         "citation_refs": citation_refs_rows,
         "media": media_rows,
+        "media_refs": media_refs_rows,
     }
 
 
@@ -508,6 +520,13 @@ SCHEMAS: dict[str, list[bigquery.SchemaField]] = {
         bigquery.SchemaField("src", "STRING"),
         bigquery.SchemaField("mime", "STRING"),
         bigquery.SchemaField("description", "STRING"),
+    ],
+    "media_refs": [
+        bigquery.SchemaField("tree_id", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("media_handle", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("owner_type", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("owner_handle", "STRING", mode="REQUIRED"),
+        bigquery.SchemaField("seq", "INT64"),
     ],
 }
 
