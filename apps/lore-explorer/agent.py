@@ -25,6 +25,7 @@ PLOTLY_PALETTE = ["#B85D3B", "#2A6F7B", "#1B2A4A", "#C89D54", "#7A5C88", "#5E8C6
 class AgentTurnResult:
     answer_markdown: str
     sql_queries: list[dict[str, Any]] = field(default_factory=list)
+    web_sources: list[dict[str, Any]] = field(default_factory=list)
     media: list[dict[str, Any]] = field(default_factory=list)
     charts: list[dict[str, Any]] = field(default_factory=list)
     deck: dict[str, Any] | None = None
@@ -174,11 +175,21 @@ def build_plotly_figure(spec: dict[str, Any]) -> dict[str, Any]:
     return {"data": traces, "layout": layout}
 
 
-def build_system_instruction(project_id: str, dataset_id: str, include_living: bool) -> str:
+def build_system_instruction(
+    project_id: str,
+    dataset_id: str,
+    include_living: bool,
+    allow_web_search: bool = False,
+) -> str:
     privacy_mode = (
         "INCLUDE LIVING RELATIVES is currently ON (explicitly requested by the authenticated family user)."
         if include_living
         else "DECEASED ANCESTORS ONLY is currently ON (default). Never attempt to retrieve or mention living relatives (`is_living = TRUE`) or private records (`is_private = TRUE`)."
+    )
+    web_mode = (
+        "WEB SEARCH IS ON: You may call `search_web` ONLY for public historical context (towns, migration waves, ships, wars, census history, historical occupations, or public historical records). NEVER include living relatives' names, private family details, or personal identifiers in any web search query. Always distinguish between facts from our family archive and outside historical context from the web."
+        if allow_web_search
+        else "WEB SEARCH IS OFF: Answer strictly from our family archive tools. If the user asks for outside historical research from the web, politely let them know they can turn on the **Web search** toggle in the top bar."
     )
     ds = f"`{project_id}.{dataset_id}`"
     return f"""You are **Ask Michael's Lore**, a warm, accurate family genealogy historian and archival research assistant.
@@ -188,7 +199,8 @@ You answer family members' questions ONLY from real data retrieved via your tool
 1. **Never fabricate** ancestors, dates, relationships, stories, places, or media handles. If the archive does not contain a fact, say so plainly.
 2. Always run `run_bigquery_sql` before answering factual genealogy questions. Cite the concrete figures, dates, tree/source records, and note when two trees disagree.
 3. **Privacy Mode:** {privacy_mode}
-4. Use warm, plain English suitable for non-technical relatives (define genealogy terms briefly when helpful).
+4. **Web Search Mode:** {web_mode}
+5. Use warm, plain English suitable for non-technical relatives (define genealogy terms briefly when helpful).
 
 ## BigQuery Schema ({ds})
 - `{project_id}.{dataset_id}.v_direct_ancestors_merged` — Deduplicated direct-line ancestors across both trees (canonical_path, min_generation, lineage_path_count, root_side, trees, records, full_name, given_name, surname, gender, birth_year, birth_place, birth_country, birth_region, death_year, death_place, is_living). Prefer this view for direct-line questions ("our ancestors", "where did we come from", generations, birthplaces).
@@ -216,10 +228,8 @@ You answer family members' questions ONLY from real data retrieved via your tool
 """
 
 
-def _build_tool_declarations() -> list[types.Tool]:
-    return [
-        types.Tool(
-            function_declarations=[
+def _build_tool_declarations(allow_web_search: bool = False) -> list[types.Tool]:
+    declarations = [
                 types.FunctionDeclaration(
                     name="run_bigquery_sql",
                     description="Run a single read-only BigQuery Standard SQL SELECT or WITH query against the genealogy dataset.",
@@ -347,8 +357,28 @@ def _build_tool_declarations() -> list[types.Tool]:
                     },
                 ),
             ]
+    if allow_web_search:
+        declarations.append(
+            types.FunctionDeclaration(
+                name="search_web",
+                description=(
+                    "Search the public web via Google Search for historical context (towns, ships, wars, "
+                    "migration waves, historical occupations, public historical records). Never pass living "
+                    "relatives' names or private family data."
+                ),
+                parameters_json_schema={
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Public historical search query (no living relatives' names or private data).",
+                        },
+                    },
+                    "required": ["query"],
+                },
+            )
         )
-    ]
+    return [types.Tool(function_declarations=declarations)]
 
 
 class LoreExplorerAgent:
@@ -674,6 +704,66 @@ class LoreExplorerAgent:
         }
         return tool_ack, deck_payload, pptx_bytes
 
+    def _tool_search_web(
+        self,
+        args: dict[str, Any],
+        web_sources_out: list[dict[str, Any]],
+        seen_urls: set[str],
+        model_mode: str = "fast",
+    ) -> dict[str, Any]:
+        query = str(args.get("query") or "").strip()
+        if not query:
+            return {"error": "query is required."}
+        if len(query) > 400:
+            query = query[:400]
+
+        try:
+            search_resp, _ = self._generate_with_fallback(
+                contents=[
+                    types.Content(
+                        role="user",
+                        parts=[
+                            types.Part.from_text(
+                                text=(
+                                    "Use Google Search to answer this public historical research query concisely "
+                                    "and accurately for a genealogy report. Cite dates and places where relevant:\n\n"
+                                    f"{query}"
+                                )
+                            )
+                        ],
+                    )
+                ],
+                config=types.GenerateContentConfig(
+                    tools=[types.Tool(google_search=types.GoogleSearch())],
+                    temperature=0.2,
+                ),
+                model_mode="fast" if model_mode != "deep" else "deep",
+            )
+        except Exception as exc:
+            return {"error": f"Web search error: {exc.__class__.__name__}: {str(exc)[:240]}"}
+
+        sources: list[dict[str, str]] = []
+        candidate = search_resp.candidates[0] if search_resp.candidates else None
+        grounding = getattr(candidate, "grounding_metadata", None) if candidate else None
+        chunks = getattr(grounding, "grounding_chunks", None) or []
+        for ch in chunks:
+            web = getattr(ch, "web", None)
+            if not web:
+                continue
+            uri = str(getattr(web, "uri", "") or "").strip()
+            title = str(getattr(web, "title", "") or uri).strip()
+            if uri and uri not in seen_urls:
+                seen_urls.add(uri)
+                item = {"query": query, "title": title, "url": uri}
+                web_sources_out.append(item)
+                sources.append({"title": title, "url": uri})
+
+        return {
+            "query": query,
+            "summary": search_resp.text or "(No web search results returned)",
+            "sources": sources[:8],
+        }
+
     def run_turn(
         self,
         *,
@@ -681,8 +771,11 @@ class LoreExplorerAgent:
         history: list[dict[str, str]],
         include_living: bool = False,
         model_mode: str = "fast",
+        allow_web_search: bool = False,
     ) -> AgentTurnResult:
         sql_log: list[dict[str, Any]] = []
+        web_sources_out: list[dict[str, Any]] = []
+        seen_urls: set[str] = set()
         media_out: list[dict[str, Any]] = []
         seen_media: set[tuple[str, str]] = set()
         charts_out: list[dict[str, Any]] = []
@@ -699,8 +792,10 @@ class LoreExplorerAgent:
         contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message)]))
 
         config = types.GenerateContentConfig(
-            system_instruction=build_system_instruction(self.project_id, self.dataset_id, include_living),
-            tools=_build_tool_declarations(),
+            system_instruction=build_system_instruction(
+                self.project_id, self.dataset_id, include_living, allow_web_search=allow_web_search
+            ),
+            tools=_build_tool_declarations(allow_web_search=allow_web_search),
             temperature=0.25,
             thinking_config=types.ThinkingConfig(thinking_level="LOW"),
         )
@@ -735,6 +830,11 @@ class LoreExplorerAgent:
                     result = self._tool_render_chart(args, charts_out, charts_by_id)
                 elif name == "create_presentation":
                     result, deck_payload, pptx_bytes = self._tool_create_presentation(args, include_living, charts_by_id)
+                elif name == "search_web":
+                    if not allow_web_search:
+                        result = {"error": "Web search is currently turned off."}
+                    else:
+                        result = self._tool_search_web(args, web_sources_out, seen_urls, model_mode=model_mode)
                 else:
                     result = {"error": f"Unknown tool: {name}"}
 
@@ -750,6 +850,7 @@ class LoreExplorerAgent:
         return AgentTurnResult(
             answer_markdown=final_text,
             sql_queries=sql_log,
+            web_sources=web_sources_out,
             media=media_out,
             charts=charts_out,
             deck=deck_payload,

@@ -11,6 +11,9 @@
   const includeLivingToggle = document.getElementById("include-living-toggle");
   const privacyToggleLabel = document.getElementById("privacy-toggle-label");
   const privacyLabelText = document.getElementById("privacy-label-text");
+  const webSearchToggle = document.getElementById("web-search-toggle");
+  const webSearchToggleLabel = document.getElementById("web-search-toggle-label");
+  const webSearchLabelText = document.getElementById("web-search-label-text");
   const modeButtons = document.querySelectorAll(".mode-btn");
   const newChatBtn = document.getElementById("new-chat-btn");
   const logoutBtn = document.getElementById("logout-btn");
@@ -161,6 +164,16 @@
     privacyLabelText.textContent = on
       ? "Include living relatives"
       : "Deceased ancestors only (default)";
+  }
+
+  function updateWebSearchLabel() {
+    const on = Boolean(webSearchToggle && webSearchToggle.checked);
+    if (webSearchToggleLabel) {
+      webSearchToggleLabel.classList.toggle("web-on", on);
+    }
+    if (webSearchLabelText) {
+      webSearchLabelText.textContent = on ? "Web search: On" : "Web search: Off";
+    }
   }
 
   /* ---------- Modals ---------- */
@@ -488,15 +501,24 @@
 
     // 5. Collapsible Sources & SQL Transparency
     const queries = payload.sql_queries || [];
+    const webSources = payload.web_sources || [];
     const modelBadge = payload.model_mode === "deep" ? "Deep Research" : "Fast";
-    if (queries.length || payload.model_used) {
+    if (queries.length || webSources.length || payload.model_used) {
       const details = document.createElement("details");
       details.className = "sql-disclosure";
       const summary = document.createElement("summary");
-      const queryText = queries.length
-        ? `${queries.length} verified archive ${queries.length === 1 ? "query" : "queries"}`
-        : "archive response";
-      summary.textContent = `Sources & SQL (${queryText} · ${modelBadge})`;
+      const parts = [];
+      if (queries.length) {
+        parts.push(`${queries.length} verified archive ${queries.length === 1 ? "query" : "queries"}`);
+      }
+      if (webSources.length) {
+        parts.push(`${webSources.length} web ${webSources.length === 1 ? "source" : "sources"}`);
+      }
+      if (!parts.length) {
+        parts.push("archive response");
+      }
+      parts.push(modelBadge);
+      summary.textContent = `Sources & SQL (${parts.join(" · ")})`;
       details.appendChild(summary);
 
       queries.forEach((q) => {
@@ -508,6 +530,23 @@
         `;
         details.appendChild(box);
       });
+
+      webSources.forEach((ws) => {
+        const rawUrl = String(ws.url || "").trim();
+        if (!/^https?:\/\//i.test(rawUrl)) return;
+        const box = document.createElement("div");
+        box.className = "web-source-item";
+        const link = document.createElement("a");
+        link.href = rawUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = ws.title || rawUrl;
+        const label = document.createElement("span");
+        label.textContent = ws.query ? `Web search (${ws.query}): ` : "Web source: ";
+        box.append(label, link);
+        details.appendChild(box);
+      });
+
       bubble.appendChild(details);
     }
 
@@ -537,6 +576,7 @@
           history: conversationHistory.slice(-10),
           include_living: includeLivingToggle.checked,
           model_mode: currentModelMode,
+          allow_web_search: Boolean(webSearchToggle && webSearchToggle.checked),
         }),
       });
 
@@ -546,9 +586,25 @@
         return;
       }
 
-      const data = await resp.json();
+      const rawText = await resp.text();
+      let data = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        data = null;
+      }
+
       if (!resp.ok) {
-        throw new Error(data.detail || `Request failed (${resp.status})`);
+        if (resp.status === 504 || /upstream request timeout/i.test(rawText)) {
+          throw new Error(
+            "That request took too long and timed out. Try a narrower question or switch to Fast mode."
+          );
+        }
+        throw new Error((data && data.detail) || `Request failed (${resp.status})`);
+      }
+
+      if (!data) {
+        throw new Error("Received an unexpected empty or non-JSON response from the server.");
       }
 
       renderAssistantPayload(thinkingEl, data);
@@ -608,6 +664,9 @@
   });
 
   includeLivingToggle.addEventListener("change", updatePrivacyLabel);
+  if (webSearchToggle) {
+    webSearchToggle.addEventListener("change", updateWebSearchLabel);
+  }
 
   modeButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -640,6 +699,7 @@
   /* ---------- Bootstrap Session ---------- */
   async function init() {
     updatePrivacyLabel();
+    updateWebSearchLabel();
     try {
       const resp = await fetch("/api/session");
       const data = await resp.json();

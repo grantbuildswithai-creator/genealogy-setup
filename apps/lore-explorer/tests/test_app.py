@@ -125,8 +125,14 @@ class _FakeAgent:
         history: list[dict],
         include_living: bool = False,
         model_mode: str = "fast",
+        allow_web_search: bool = False,
     ) -> AgentTurnResult:
-        self.calls.append({"message": message, "include_living": include_living, "model_mode": model_mode})
+        self.calls.append({
+            "message": message,
+            "include_living": include_living,
+            "model_mode": model_mode,
+            "allow_web_search": allow_web_search,
+        })
         return AgentTurnResult(
             answer_markdown="Grounded test reply.",
             sql_queries=[{"description": "Count check", "sql": "SELECT 1", "row_count": 1, "truncated": False}],
@@ -291,6 +297,22 @@ def test_pptx_builder_embeds_photo_chart_and_speaker_notes() -> None:
     assert len(photo_pics) == 1
     assert len(chart_pics) == 1
     assert loaded.slides[2].notes_slide.notes_text_frame.text == "Photo note"
+
+
+def test_web_search_tool_is_opt_in_and_defaults_off() -> None:
+    from agent import _build_tool_declarations
+    from main import ChatRequest
+
+    req = ChatRequest(message="Tell me about the 1630 migration")
+    assert req.allow_web_search is False
+
+    tools_off = _build_tool_declarations(allow_web_search=False)
+    names_off = [d.name for d in tools_off[0].function_declarations]
+    assert "search_web" not in names_off
+
+    tools_on = _build_tool_declarations(allow_web_search=True)
+    names_on = [d.name for d in tools_on[0].function_declarations]
+    assert "search_web" in names_on
 
 
 # ---------------------------------------------------------------------------

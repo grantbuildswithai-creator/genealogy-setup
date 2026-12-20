@@ -166,7 +166,7 @@ $envVars = "GCP_PROJECT_ID=$ProjectId,BQ_DATASET=$BqDataset,GCS_BUCKET=$BucketNa
 $secretBindings = "FAMILY_PASSCODE=lore-family-passcode:latest,SESSION_SECRET=lore-session-secret:latest"
 
 Invoke-Step -Label "Deploy $ServiceName to Cloud Run ($Region)" `
-    -DryRunText "gcloud run deploy $ServiceName --source=apps/lore-explorer --region=$Region --project=$ProjectId --service-account=$SaEmail --min-instances=0 --max-instances=2 --memory=1Gi --cpu=1 --timeout=120 --allow-unauthenticated --set-env-vars=... --set-secrets=$secretBindings" `
+    -DryRunText "gcloud run deploy $ServiceName --source=apps/lore-explorer --region=$Region --project=$ProjectId --service-account=$SaEmail --min-instances=0 --max-instances=2 --memory=1Gi --cpu=1 --timeout=300 --allow-unauthenticated --set-env-vars=... --set-secrets=$secretBindings" `
     -Action {
         & $GcloudExe run deploy $ServiceName `
             --source="apps/lore-explorer" `
@@ -177,7 +177,7 @@ Invoke-Step -Label "Deploy $ServiceName to Cloud Run ($Region)" `
             --max-instances=2 `
             --memory=1Gi `
             --cpu=1 `
-            --timeout=120 `
+            --timeout=300 `
             --allow-unauthenticated `
             --set-env-vars=$envVars `
             --set-secrets=$secretBindings `

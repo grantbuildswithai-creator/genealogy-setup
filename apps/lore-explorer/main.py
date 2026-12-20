@@ -81,6 +81,7 @@ class ChatRequest(BaseModel):
     history: list[ChatTurn] = Field(default_factory=list)
     include_living: bool = False
     model_mode: Literal["fast", "deep"] = "fast"
+    allow_web_search: bool = False
 
 
 class AppState:
@@ -313,6 +314,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
             history=history,
             include_living=body.include_living,
             model_mode=body.model_mode,
+            allow_web_search=body.allow_web_search,
         )
         if result.deck and result.pptx_bytes:
             app_state.store_deck(
@@ -325,11 +327,13 @@ def create_app(state: AppState | None = None) -> FastAPI:
         return JSONResponse({
             "answer_markdown": result.answer_markdown,
             "sql_queries": result.sql_queries,
+            "web_sources": result.web_sources,
             "media": result.media,
             "charts": result.charts,
             "deck": result.deck,
             "model_used": result.model_used,
             "model_mode": body.model_mode,
+            "web_search_enabled": body.allow_web_search,
         })
 
     @app.get("/api/media/{tree_id}/{media_handle}")

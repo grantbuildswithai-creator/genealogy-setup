@@ -322,6 +322,31 @@ button, a.btn-primary {
   color: var(--amber-text);
 }
 
+.web-search-toggle.web-on {
+  background: #e6f2f4;
+  border-color: #7eb5bf;
+  color: #1c535e;
+}
+
+.web-search-toggle input:checked + .toggle-track {
+  background: #2a6f7b;
+}
+
+.web-source-item {
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: #f5f9fa;
+  border: 1px solid #d2e4e8;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.web-source-item a {
+  color: #1c535e;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .privacy-toggle input {
   position: absolute;
   opacity: 0;
